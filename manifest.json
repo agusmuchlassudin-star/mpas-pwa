@@ -1,7 +1,7 @@
 {
   "name": "M-PAS Versi 2",
   "short_name": "M-PAS V2",
-  "description": "M-PAS Versi 2 - Monitoring Perawatan & Perbaikan",
+  "description": "M-PAS Versi 2 - Input form Perawatan & Perbaikan",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#1e40af",
