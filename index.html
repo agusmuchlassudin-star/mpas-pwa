@@ -9,18 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M-PAS V2">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body,html{height:100%;overflow:hidden;background:#1e40af}
-iframe{width:100%;height:100vh;border:none;background:white}
-#loading{position:fixed;inset:0;background:#1e40af;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;font-family:sans-serif;gap:12px}
-.spinner{width:40px;height:40px;border:4px solid rgba(255,255,255,.3);border-top:4px solid white;border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-</style>
+<script>
+window.location.href = "https://m-pasv2-njerfrtbqg2fvfsichzfrh.streamlit.app/";
+</script>
+<style>body{background:#1e40af;color:white;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}</style>
 </head>
 <body>
-<div id="loading"><div class="spinner"></div><b>M-PAS VERSI 2</b><span>Memuat aplikasi...</span></div>
-<iframe src="https://form-perawatan-perbaikan-frtrynjlt9zls.streamlit.app/" onload="document.getElementById('loading').style.display='none'"></iframe>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+<div><b>M-PAS VERSI 2</b><br>Membuka aplikasi...</div>
 </body>
 </html>
