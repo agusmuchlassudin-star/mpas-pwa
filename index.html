@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>M-PAS v2</title>
-<meta name="description" content="M-PAS v2 – aplikasi web progresif">
+<meta name="description" content="M-PAS v2">
 <meta name="theme-color" content="#0f5c4d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
@@ -14,162 +14,94 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="M-PAS">
 <style>
-:root{
-  --bg:#f3f6f4; --surface:#fff; --text:#13231f; --muted:#5d716b;
-  --brand:#0f5c4d; --brand-ink:#fff; --line:#d9e2de; --warn:#b4540a;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0d1714;--surface:#16231f;--text:#e8f1ee;--muted:#93a8a1;--brand:#3fc2a3;--brand-ink:#06201a;--line:#243630;--warn:#f0a35e}
-}
+:root{--brand:#0f5c4d;--ink:#fff;--bg:#f3f6f4;--text:#13231f;--muted:#5d716b}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1714;--text:#e8f1ee;--muted:#93a8a1;--brand:#3fc2a3;--ink:#06201a}}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:var(--bg);color:var(--text);
-  display:flex;flex-direction:column;
-  padding-top:env(safe-area-inset-top,0px);
-}
-header{
-  background:var(--brand);color:var(--brand-ink);
-  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
-}
-header h1{font-size:1.15rem;font-weight:700;letter-spacing:.01em}
-header small{opacity:.8;font-size:.75rem}
-#status{font-size:.75rem;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
-#status.offline{background:var(--warn);color:#fff}
-main{flex:1;overflow-y:auto;padding:18px;max-width:640px;width:100%;margin:0 auto}
-.view{display:none}.view.active{display:block}
-h2{font-size:1.3rem;margin-bottom:6px}
-p.lead{color:var(--muted);margin-bottom:18px;line-height:1.5}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{
-  background:var(--surface);border:1px solid var(--line);border-radius:12px;
-  padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;
-}
-.item span{color:var(--muted);font-size:.85rem}
-.empty{color:var(--muted);padding:24px 0;text-align:center}
-.row{display:flex;gap:8px;margin-bottom:14px}
-input{
-  flex:1;font:inherit;padding:12px;border-radius:10px;
-  border:1px solid var(--line);background:var(--surface);color:var(--text);
-}
-button{
-  font:inherit;font-weight:600;border:0;border-radius:10px;cursor:pointer;
-  padding:12px 16px;background:var(--brand);color:var(--brand-ink);
-}
-button.ghost{background:transparent;color:var(--muted);padding:6px 10px}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;border:0;width:100%;height:100%;
+  padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg);z-index:5}
+.overlay[hidden]{display:none}
+.overlay img{width:84px;height:84px;border-radius:20px}
+.overlay h1{font-size:1.3rem}
+.overlay p{color:var(--muted);max-width:32ch;line-height:1.5}
+.spin{width:28px;height:28px;border:3px solid var(--muted);border-top-color:var(--brand);
+  border-radius:50%;animation:s 0.9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button,a.btn{font:inherit;font-weight:600;border:0;border-radius:10px;cursor:pointer;
+  padding:12px 18px;background:var(--brand);color:var(--ink);text-decoration:none}
+a.btn.ghost,button.ghost{background:transparent;color:var(--muted);border:1px solid var(--muted)}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-nav{
-  display:flex;background:var(--surface);border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-nav button{
-  flex:1;background:none;color:var(--muted);border-radius:0;padding:12px 4px;font-size:.8rem;
-}
-nav button[aria-selected="true"]{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
-#install{display:none;margin-top:16px}
+#install{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  z-index:4;display:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>M-PAS <small>v2</small></h1></div>
-  <span id="status" role="status">Online</span>
-</header>
 
-<main>
-  <section id="beranda" class="view active" aria-label="Beranda">
-    <h2>Selamat datang</h2>
-    <p class="lead">Catat dan lihat data Anda. Aplikasi ini tetap bisa dibuka tanpa internet.</p>
-    <button id="install">Pasang aplikasi</button>
-  </section>
+<iframe id="app" title="M-PAS v2"
+  allow="clipboard-read; clipboard-write; camera; microphone; geolocation; fullscreen"></iframe>
 
-  <section id="catatan" class="view" aria-label="Catatan">
-    <h2>Catatan</h2>
-    <div class="row">
-      <input id="teks" placeholder="Tulis catatan baru" autocomplete="off">
-      <button id="tambah">Simpan</button>
-    </div>
-    <div id="daftar" class="list"></div>
-  </section>
+<div id="loading" class="overlay" role="status">
+  <img src="icons/icon-192.png" alt="">
+  <h1>M-PAS v2</h1>
+  <div class="spin" aria-hidden="true"></div>
+  <p id="loadmsg">Memuat aplikasi…</p>
+  <div class="actions" id="slow" hidden>
+    <button id="retry1">Muat ulang</button>
+    <a class="btn ghost" id="open1" target="_blank" rel="noopener">Buka di browser</a>
+  </div>
+</div>
 
-  <section id="info" class="view" aria-label="Info">
-    <h2>Info</h2>
-    <p class="lead">M-PAS v2 · versi 2.0.0<br>Data disimpan di perangkat ini.</p>
-    <button id="cek">Periksa pembaruan</button>
-  </section>
-</main>
+<div id="offline" class="overlay" hidden role="alert">
+  <img src="icons/icon-192.png" alt="">
+  <h1>Tidak ada koneksi</h1>
+  <p>M-PAS v2 butuh internet. Periksa koneksi Anda, lalu coba lagi.</p>
+  <div class="actions"><button id="retry2">Coba lagi</button></div>
+</div>
 
-<nav role="tablist">
-  <button role="tab" data-v="beranda" aria-selected="true">Beranda</button>
-  <button role="tab" data-v="catatan" aria-selected="false">Catatan</button>
-  <button role="tab" data-v="info" aria-selected="false">Info</button>
-</nav>
+<button id="install">Pasang aplikasi</button>
 
 <script>
-// Navigasi tab
-document.querySelectorAll('nav button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
-    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.v));
-  });
-});
+// Alamat aplikasi Streamlit. ?embed=true menyembunyikan menu & footer Streamlit.
+const APP_URL = 'https://m-pasv2-njerfrtbqg2fvfsichzfrh.streamlit.app/?embed=true';
 
-// Catatan (localStorage, untuk aplikasi Anda sendiri)
-const KEY='mpas-v2-catatan';
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
-const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
-function render(){
-  const a=load(), el=document.getElementById('daftar');
-  el.innerHTML='';
-  if(!a.length){el.innerHTML='<p class="empty">Belum ada catatan. Tulis yang pertama di atas.</p>';return}
-  a.forEach((c,i)=>{
-    const d=document.createElement('div');d.className='item';
-    const t=document.createElement('div');
-    t.textContent=c.t;
-    const s=document.createElement('span');s.textContent=new Date(c.d).toLocaleString('id-ID');
-    t.appendChild(document.createElement('br'));t.appendChild(s);
-    const x=document.createElement('button');x.className='ghost';x.textContent='Hapus';
-    x.onclick=()=>{const b=load();b.splice(i,1);save(b);render()};
-    d.append(t,x);el.appendChild(d);
-  });
+const $ = id => document.getElementById(id);
+const frame = $('app'), loading = $('loading'), offline = $('offline');
+let timer;
+
+function start(){
+  if(!navigator.onLine){ loading.hidden = true; offline.hidden = false; return; }
+  offline.hidden = true; loading.hidden = false; $('slow').hidden = true;
+  $('loadmsg').textContent = 'Memuat aplikasi…';
+  clearTimeout(timer);
+  timer = setTimeout(()=>{
+    // Aplikasi Streamlit gratis bisa "tidur" dan butuh waktu untuk bangun.
+    $('loadmsg').textContent = 'Masih memuat. Aplikasi mungkin sedang bangun dari mode tidur.';
+    $('slow').hidden = false;
+  }, 12000);
+  frame.src = APP_URL;
 }
-document.getElementById('tambah').onclick=()=>{
-  const i=document.getElementById('teks'),v=i.value.trim();
-  if(!v)return;
-  const a=load();a.unshift({t:v,d:Date.now()});save(a);i.value='';render();
-};
-document.getElementById('teks').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('tambah').click()});
-render();
-
-// Status online/offline
-const st=document.getElementById('status');
-function net(){const on=navigator.onLine;st.textContent=on?'Online':'Offline';st.classList.toggle('offline',!on)}
-addEventListener('online',net);addEventListener('offline',net);net();
+frame.addEventListener('load', ()=>{ clearTimeout(timer); loading.hidden = true; });
+$('open1').href = APP_URL.replace('?embed=true','');
+$('retry1').onclick = $('retry2').onclick = start;
+addEventListener('online', start);
+addEventListener('offline', ()=>{ offline.hidden = false; });
+start();
 
 // Tombol pasang
-let prompt_;
-const ib=document.getElementById('install');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;ib.style.display='inline-block'});
-ib.onclick=async()=>{if(!prompt_)return;prompt_.prompt();await prompt_.userChoice;prompt_=null;ib.style.display='none'};
-addEventListener('appinstalled',()=>{ib.style.display='none'});
+let deferred;
+addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred = e; $('install').style.display = 'block'; });
+$('install').onclick = async ()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('install').style.display = 'none'; };
+addEventListener('appinstalled', ()=>{ $('install').style.display = 'none'; });
 
-// Service worker (hanya aktif di HTTPS/localhost milik Anda sendiri;
-// di pratinjau Claude atau iframe, pendaftaran dilewati tanpa error)
-const cek=document.getElementById('cek');
-cek.onclick=()=>alert('Pembaruan hanya tersedia saat aplikasi berjalan sebagai PWA.');
+// Service worker: hanya di HTTPS/localhost, dilewati tanpa error di pratinjau
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').then(reg=>{
-      cek.onclick=()=>reg.update().then(()=>alert('Pemeriksaan selesai.'));
-      reg.addEventListener('updatefound',()=>{
-        const w=reg.installing;
-        w&&w.addEventListener('statechange',()=>{
-          if(w.state==='installed'&&navigator.serviceWorker.controller){
-            if(confirm('Versi baru tersedia. Muat ulang sekarang?'))location.reload();
-          }
-        });
-      });
-    }).catch(err=>console.info('Service worker tidak aktif di lingkungan ini:',err.message));
+  addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(e=>console.info('SW tidak aktif:', e.message));
   });
 }
 </script>
