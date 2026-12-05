@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek PWA M-PAS</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:system-ui,sans-serif;padding:16px;max-width:560px;margin:auto;line-height:1.5}
+.r{padding:10px 12px;border-radius:8px;margin:8px 0;word-break:break-all}
+.ok{background:#d8f3e6;color:#0b3d2b}.no{background:#fadcdc;color:#6b1010}.wt{background:#eee;color:#333}
+</style></head><body>
+<h2>Cek berkas PWA</h2>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');
+const add=(ok,t)=>{const d=document.createElement('div');d.className='r '+(ok===null?'wt':ok?'ok':'no');d.textContent=(ok===null?'… ':ok?'OK  ':'GAGAL  ')+t;out.appendChild(d);return d};
+const base=location.href.replace(/[^/]*$/,'');
+add(null,'Folder: '+base);
+(async()=>{
+  // index.html punya link manifest?
+  try{
+    const h=await (await fetch(base+'index.html',{cache:'no-store'})).text();
+    add(/rel=["']manifest["']/.test(h),'index.html memuat <link rel="manifest">');
+  }catch(e){add(false,'index.html tidak terbaca')}
+  // manifest
+  let m=null;
+  try{
+    const r=await fetch(base+'manifest.json',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    m=await r.json();
+    add(true,'manifest.json terbaca (name: '+m.name+')');
+    add(m.display==='standalone'||m.display==='fullscreen','display = '+m.display);
+    add(!!m.start_url,'start_url = '+m.start_url);
+  }catch(e){add(false,'manifest.json: '+e.message)}
+  // ikon
+  if(m&&m.icons){
+    const sizes=m.icons.map(i=>i.sizes);
+    add(sizes.includes('192x192')&&sizes.includes('512x512'),'manifest punya ikon 192x192 dan 512x512');
+    for(const i of m.icons){
+      try{
+        const r=await fetch(new URL(i.src,base+'manifest.json'),{cache:'no-store'});
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        const b=await r.blob();
+        const url=URL.createObjectURL(b);
+        const dim=await new Promise(res=>{const im=new Image();im.onload=()=>res(im.naturalWidth+'x'+im.naturalHeight);im.onerror=()=>res(null);im.src=url});
+        const info=' ('+b.size+' byte, tipe '+(r.headers.get('content-type')||'?')+')';
+        if(dim) add(true,'ikon '+i.src+' valid, ukuran gambar '+dim+info);
+        else add(false,'ikon '+i.src+' TERBACA tapi BUKAN gambar PNG yang valid'+info+'. Upload ulang file ikon.');
+      }catch(e){add(false,'ikon '+i.src+': '+e.message)}
+    }
+  }
+  // service worker
+  try{
+    const r=await fetch(base+'sw.js',{cache:'no-store'});
+    add(r.ok,'sw.js '+(r.ok?'terbaca':'HTTP '+r.status));
+  }catch(e){add(false,'sw.js: '+e.message)}
+  add('serviceWorker' in navigator && location.protocol==='https:' ,'HTTPS & service worker didukung browser ini');
+
+  // ---- Tahap 2: kondisi perangkat/browser ----
+  add(null,'Browser: '+navigator.userAgent);
+  add(window.isSecureContext,'Konteks aman (HTTPS)');
+  add(/Mobile|Android/.test(navigator.userAgent),'Mode tampilan HP (bukan "Situs desktop")');
+  add(!window.matchMedia('(display-mode: standalone)').matches,'Belum berjalan sebagai aplikasi terpasang');
+  try{
+    const reg=await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    add(!!reg.active,'Service worker aktif (scope: '+reg.scope+')');
+  }catch(e){add(false,'Service worker gagal: '+e.message)}
+  let got=false;
+  addEventListener('beforeinstallprompt',e=>{got=true;e.preventDefault();add(true,'Chrome menyatakan halaman ini BISA diinstal (beforeinstallprompt aktif)')});
+  add(null,'Menunggu keputusan Chrome 6 detik…');
+  await new Promise(r=>setTimeout(r,6000));
+  if(!got)add(false,'Chrome tidak mengirim sinyal instal. Cek baris GAGAL/di atas, atau lihat langkah DevTools.');
+  add(null,'Selesai.');
+})();
+</script></body></html>
