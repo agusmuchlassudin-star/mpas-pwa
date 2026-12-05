@@ -1,4 +1,4 @@
-const CACHE = 'mpas-v2-cache-3';   // ganti angka ini setiap rilis baru
+const CACHE = 'mpas-v2-cache-4';   // ganti angka ini setiap rilis baru
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
