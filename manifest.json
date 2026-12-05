@@ -1,7 +1,7 @@
 {
-  "name": "M-PAS v2",
+  "name": "M-PAS.v2",
   "short_name": "M-PAS.v2",
-  "description": "M-PAS v2 – Form Input Perawatan dan Perbaikan",
+  "description": "M-PAS v2 – aplikasi web progresif",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
